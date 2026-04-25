@@ -1,0 +1,62 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "mrDJKprKspylo2k2uXkHv"
+uri = "file://artifacts/yatrasoul/public/images/hero-1.png"
+type = "image"
+title = "Rajasthan desert golden hour"
+
+[[generated]]
+id = "zN_nbz_0aYhQRqaK0BEyb"
+uri = "file://artifacts/yatrasoul/public/images/hero-2.png"
+type = "image"
+title = "Kerala backwaters morning"
+
+[[generated]]
+id = "AcnjaeVfcaD2elbSA8Mgm"
+uri = "file://artifacts/yatrasoul/public/images/hero-3.png"
+type = "image"
+title = "Himalayan mountain peaks"
+
+[[generated]]
+id = "TecxXTJgJbHDgSm9GVth1"
+uri = "file://artifacts/yatrasoul/public/images/region-north.png"
+type = "image"
+title = "North India Palace"
+
+[[generated]]
+id = "vYu30wXL1UZL01ZUWyvIy"
+uri = "file://artifacts/yatrasoul/public/images/region-south.png"
+type = "image"
+title = "South India Temple"
+
+[[generated]]
+id = "lfqpAn_pzePTD8VWY2S9Y"
+uri = "file://artifacts/yatrasoul/public/images/region-east.png"
+type = "image"
+title = "East India Tea Garden"
+
+[[generated]]
+id = "YgyPibOa3u2DbJ6tTgtkV"
+uri = "file://artifacts/yatrasoul/public/images/region-west.png"
+type = "image"
+title = "West India Desert Fort"
+
+[[generated]]
+id = "YJ5f9v6PL_LnXOVTJMfJB"
+uri = "file://artifacts/yatrasoul/public/images/region-northeast.png"
+type = "image"
+title = "Northeast India Monasteries"
+
+[[generated]]
+id = "3-D1ejl-iTHZztM2_Po6s"
+uri = "file://artifacts/yatrasoul/public/images/region-islands.png"
+type = "image"
+title = "Andaman Islands Beach"
+
+[[generated]]
+id = "eFLXpCLnRtZVShup6dQsq"
+uri = "file://artifacts/yatrasoul/public/images/dest-taj-mahal.png"
+type = "image"
+title = "Taj Mahal Agra"

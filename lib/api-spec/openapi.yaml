@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: YatraSoul India Trip Planner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: destinations
+    description: Destination operations
+  - name: hotels
+    description: Hotel operations
+  - name: itineraries
+    description: Itinerary operations
+  - name: experiences
+    description: Experience operations
+  - name: reviews
+    description: Review operations
+  - name: bookings
+    description: Booking operations
+  - name: users
+    description: User operations
+  - name: stats
+    description: Site statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,563 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /destinations:
+    get:
+      operationId: listDestinations
+      tags: [destinations]
+      summary: List destinations with filtering
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+            enum: [north, south, east, west, northeast, islands]
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: bestSeason
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of destinations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DestinationListResponse"
+
+  /destinations/{slug}:
+    get:
+      operationId: getDestination
+      tags: [destinations]
+      summary: Get destination by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Destination details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+        "404":
+          description: Not found
+
+  /destinations/featured:
+    get:
+      operationId: getFeaturedDestinations
+      tags: [destinations]
+      summary: Get featured/trending destinations
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 6
+      responses:
+        "200":
+          description: Featured destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DestinationCard"
+
+  /destinations/by-season:
+    get:
+      operationId: getDestinationsBySeason
+      tags: [destinations]
+      summary: Get best destinations for current/specified month
+      parameters:
+        - name: month
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 12
+      responses:
+        "200":
+          description: Season-appropriate destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DestinationCard"
+
+  /hotels:
+    get:
+      operationId: listHotels
+      tags: [hotels]
+      summary: List hotels with filtering
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: minPrice
+          in: query
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          schema:
+            type: integer
+        - name: stars
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of hotels
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HotelListResponse"
+
+  /hotels/featured:
+    get:
+      operationId: getFeaturedHotels
+      tags: [hotels]
+      summary: Get featured hotels (luxury + budget picks)
+      responses:
+        "200":
+          description: Featured hotels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  luxury:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HotelCard"
+                  budget:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/HotelCard"
+                required:
+                  - luxury
+                  - budget
+
+  /hotels/{slug}:
+    get:
+      operationId: getHotel
+      tags: [hotels]
+      summary: Get hotel by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hotel details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotel"
+        "404":
+          description: Not found
+
+  /itineraries:
+    get:
+      operationId: listItineraries
+      tags: [itineraries]
+      summary: List itineraries with filtering
+      parameters:
+        - name: region
+          in: query
+          schema:
+            type: string
+        - name: duration
+          in: query
+          schema:
+            type: integer
+        - name: theme
+          in: query
+          schema:
+            type: string
+        - name: budget
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of itineraries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ItineraryListResponse"
+
+  /itineraries/{slug}:
+    get:
+      operationId: getItinerary
+      tags: [itineraries]
+      summary: Get itinerary by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Itinerary details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Itinerary"
+        "404":
+          description: Not found
+
+  /experiences:
+    get:
+      operationId: listExperiences
+      tags: [experiences]
+      summary: List experiences/activities
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: List of experiences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExperienceListResponse"
+
+  /experiences/{slug}:
+    get:
+      operationId: getExperience
+      tags: [experiences]
+      summary: Get experience by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Experience details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Experience"
+
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List reviews for a destination or hotel
+      parameters:
+        - name: destinationId
+          in: query
+          schema:
+            type: integer
+        - name: hotelId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /bookings:
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List bookings for a user
+      parameters:
+        - name: userId
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a hotel booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+
+  /plan/generate:
+    post:
+      operationId: generateItinerary
+      tags: [itineraries]
+      summary: AI-generate a custom itinerary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateItineraryBody"
+      responses:
+        "200":
+          description: Generated itinerary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeneratedItinerary"
+
+  /stats/site:
+    get:
+      operationId: getSiteStats
+      tags: [stats]
+      summary: Get site-wide statistics (destinations, hotels, travelers, rating)
+      responses:
+        "200":
+          description: Site statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteStats"
+
+  /stats/regions:
+    get:
+      operationId: getRegionStats
+      tags: [stats]
+      summary: Get stats per region
+      responses:
+        "200":
+          description: Region statistics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegionStat"
+
+  /budget/estimate:
+    post:
+      operationId: estimateBudget
+      tags: [stats]
+      summary: Estimate trip budget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BudgetEstimateBody"
+      responses:
+        "200":
+          description: Budget estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetEstimate"
+
+  /weather/{city}:
+    get:
+      operationId: getWeather
+      tags: [stats]
+      summary: Get current weather for a city
+      parameters:
+        - name: city
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Weather data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherData"
+
+  /saved:
+    get:
+      operationId: listSaved
+      tags: [users]
+      summary: List saved/bookmarked items for a user
+      parameters:
+        - name: userId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Saved items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SavedItem"
+
+    post:
+      operationId: saveItem
+      tags: [users]
+      summary: Save/bookmark an item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveItemBody"
+      responses:
+        "201":
+          description: Item saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedItem"
+
+  /saved/{id}:
+    delete:
+      operationId: unsaveItem
+      tags: [users]
+      summary: Remove saved item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Item removed
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +607,917 @@ components:
       required:
         - status
 
+    DestinationCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        state:
+          type: string
+        region:
+          type: string
+          enum: [north, south, east, west, northeast, islands]
+        tagline:
+          type: string
+        imageUrl:
+          type: string
+        rating:
+          type: number
+        hotelCount:
+          type: integer
+        bestSeason:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+      required:
+        - id
+        - slug
+        - name
+        - state
+        - region
+        - tagline
+        - imageUrl
+        - rating
+        - hotelCount
+        - bestSeason
+        - tags
+        - isFeatured
+
+    Destination:
+      allOf:
+        - $ref: "#/components/schemas/DestinationCard"
+        - type: object
+          properties:
+            about:
+              type: string
+            bestTime:
+              type: string
+            language:
+              type: string
+            nearestAirport:
+              type: string
+            topAttractions:
+              type: array
+              items:
+                $ref: "#/components/schemas/Attraction"
+            localCuisine:
+              type: array
+              items:
+                type: string
+            howToReach:
+              type: string
+            travelTips:
+              type: array
+              items:
+                type: string
+            nearbyDestinations:
+              type: array
+              items:
+                $ref: "#/components/schemas/DestinationCard"
+          required:
+            - about
+            - bestTime
+            - language
+            - nearestAirport
+            - topAttractions
+            - localCuisine
+            - howToReach
+            - travelTips
+            - nearbyDestinations
+
+    Attraction:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        entryFee:
+          type: string
+        timings:
+          type: string
+        rating:
+          type: number
+      required:
+        - id
+        - name
+        - type
+        - description
+        - imageUrl
+        - rating
+
+    DestinationListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/DestinationCard"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - offset
+        - limit
+
+    HotelCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        stars:
+          type: integer
+        type:
+          type: string
+        imageUrl:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        priceMin:
+          type: integer
+        priceMax:
+          type: integer
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        amenities:
+          type: array
+          items:
+            type: string
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isLuxury:
+          type: boolean
+      required:
+        - id
+        - slug
+        - name
+        - destinationId
+        - destinationName
+        - stars
+        - type
+        - imageUrl
+        - images
+        - priceMin
+        - priceMax
+        - rating
+        - reviewCount
+        - amenities
+        - tags
+        - isFeatured
+        - isLuxury
+
+    Hotel:
+      allOf:
+        - $ref: "#/components/schemas/HotelCard"
+        - type: object
+          properties:
+            description:
+              type: string
+            address:
+              type: string
+            checkInTime:
+              type: string
+            checkOutTime:
+              type: string
+            latitude:
+              type: number
+            longitude:
+              type: number
+            facilities:
+              type: array
+              items:
+                type: string
+            roomTypes:
+              type: array
+              items:
+                $ref: "#/components/schemas/RoomType"
+            policies:
+              type: object
+              properties:
+                pets:
+                  type: string
+                smoking:
+                  type: string
+                children:
+                  type: string
+                cancellation:
+                  type: string
+              required:
+                - pets
+                - smoking
+                - children
+                - cancellation
+          required:
+            - description
+            - address
+            - checkInTime
+            - checkOutTime
+            - facilities
+            - roomTypes
+            - policies
+
+    RoomType:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        maxGuests:
+          type: integer
+        bedType:
+          type: string
+        sizeSqft:
+          type: integer
+        pricePerNight:
+          type: integer
+        imageUrl:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - description
+        - maxGuests
+        - bedType
+        - pricePerNight
+        - imageUrl
+        - amenities
+
+    HotelListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/HotelCard"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - offset
+        - limit
+
+    ItineraryCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        duration:
+          type: integer
+        region:
+          type: string
+        theme:
+          type: string
+        budget:
+          type: string
+          enum: [budget, mid, luxury]
+        imageUrl:
+          type: string
+        destinations:
+          type: array
+          items:
+            type: string
+        pricePerPerson:
+          type: integer
+        rating:
+          type: number
+        usageCount:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+        bestMonths:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - slug
+        - title
+        - duration
+        - region
+        - theme
+        - budget
+        - imageUrl
+        - destinations
+        - pricePerPerson
+        - rating
+        - usageCount
+        - tags
+        - bestMonths
+
+    Itinerary:
+      allOf:
+        - $ref: "#/components/schemas/ItineraryCard"
+        - type: object
+          properties:
+            description:
+              type: string
+            days:
+              type: array
+              items:
+                $ref: "#/components/schemas/ItineraryDay"
+            highlights:
+              type: array
+              items:
+                type: string
+            inclusions:
+              type: array
+              items:
+                type: string
+            exclusions:
+              type: array
+              items:
+                type: string
+          required:
+            - description
+            - days
+            - highlights
+            - inclusions
+            - exclusions
+
+    ItineraryDay:
+      type: object
+      properties:
+        day:
+          type: integer
+        title:
+          type: string
+        location:
+          type: string
+        morning:
+          type: string
+        afternoon:
+          type: string
+        evening:
+          type: string
+        hotelName:
+          type: string
+        hotelSlug:
+          type: string
+        estimatedCost:
+          type: integer
+      required:
+        - day
+        - title
+        - location
+        - morning
+        - afternoon
+        - evening
+        - estimatedCost
+
+    ItineraryListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItineraryCard"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - offset
+        - limit
+
+    Experience:
+      type: object
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        destinationId:
+          type: integer
+        destinationName:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+        duration:
+          type: string
+        price:
+          type: integer
+        difficulty:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        highlights:
+          type: array
+          items:
+            type: string
+        included:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - slug
+        - title
+        - destinationId
+        - destinationName
+        - type
+        - description
+        - imageUrl
+        - duration
+        - price
+        - difficulty
+        - rating
+        - reviewCount
+        - highlights
+        - included
+
+    ExperienceListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Experience"
+        total:
+          type: integer
+        offset:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - data
+        - total
+        - offset
+        - limit
+
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        userName:
+          type: string
+        userAvatar:
+          type: string
+        destinationId:
+          type: integer
+        hotelId:
+          type: integer
+        rating:
+          type: number
+        title:
+          type: string
+        body:
+          type: string
+        travelType:
+          type: string
+        verifiedTraveler:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - userName
+        - rating
+        - title
+        - body
+        - verifiedTraveler
+        - createdAt
+
+    CreateReviewBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        userName:
+          type: string
+        destinationId:
+          type: integer
+        hotelId:
+          type: integer
+        rating:
+          type: number
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+        body:
+          type: string
+        travelType:
+          type: string
+      required:
+        - userId
+        - userName
+        - rating
+        - title
+        - body
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        hotelId:
+          type: integer
+        hotelName:
+          type: string
+        hotelImageUrl:
+          type: string
+        roomType:
+          type: string
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+        rooms:
+          type: integer
+        totalPrice:
+          type: integer
+        status:
+          type: string
+          enum: [pending, confirmed, cancelled, completed]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - hotelId
+        - hotelName
+        - hotelImageUrl
+        - roomType
+        - checkIn
+        - checkOut
+        - guests
+        - rooms
+        - totalPrice
+        - status
+        - createdAt
+
+    CreateBookingBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        hotelId:
+          type: integer
+        roomType:
+          type: string
+        checkIn:
+          type: string
+          format: date
+        checkOut:
+          type: string
+          format: date
+        guests:
+          type: integer
+        rooms:
+          type: integer
+      required:
+        - userId
+        - hotelId
+        - roomType
+        - checkIn
+        - checkOut
+        - guests
+        - rooms
+
+    GenerateItineraryBody:
+      type: object
+      properties:
+        destinations:
+          type: array
+          items:
+            type: string
+        duration:
+          type: integer
+        groupType:
+          type: string
+          enum: [solo, couple, family, friends, senior]
+        groupSize:
+          type: integer
+        budgetTier:
+          type: string
+          enum: [budget, mid, luxury, ultra]
+        travelStyles:
+          type: array
+          items:
+            type: string
+        dietaryPreference:
+          type: string
+        specialRequirements:
+          type: string
+      required:
+        - destinations
+        - duration
+        - groupType
+        - groupSize
+        - budgetTier
+        - travelStyles
+
+    GeneratedItinerary:
+      type: object
+      properties:
+        title:
+          type: string
+        summary:
+          type: string
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItineraryDay"
+        budgetBreakdown:
+          type: object
+          properties:
+            hotels:
+              type: integer
+            transport:
+              type: integer
+            food:
+              type: integer
+            activities:
+              type: integer
+            total:
+              type: integer
+          required:
+            - hotels
+            - transport
+            - food
+            - activities
+            - total
+        suggestedHotels:
+          type: array
+          items:
+            $ref: "#/components/schemas/HotelCard"
+      required:
+        - title
+        - summary
+        - days
+        - budgetBreakdown
+        - suggestedHotels
+
+    SiteStats:
+      type: object
+      properties:
+        destinationCount:
+          type: integer
+        hotelCount:
+          type: integer
+        travelerCount:
+          type: integer
+        averageRating:
+          type: number
+        itineraryCount:
+          type: integer
+        stateCount:
+          type: integer
+      required:
+        - destinationCount
+        - hotelCount
+        - travelerCount
+        - averageRating
+        - itineraryCount
+        - stateCount
+
+    RegionStat:
+      type: object
+      properties:
+        region:
+          type: string
+        name:
+          type: string
+        destinationCount:
+          type: integer
+        topDestination:
+          type: string
+        imageUrl:
+          type: string
+        tagline:
+          type: string
+      required:
+        - region
+        - name
+        - destinationCount
+        - topDestination
+        - imageUrl
+        - tagline
+
+    BudgetEstimateBody:
+      type: object
+      properties:
+        destinationIds:
+          type: array
+          items:
+            type: integer
+        duration:
+          type: integer
+        travelStyle:
+          type: string
+          enum: [budget, mid, luxury]
+        groupSize:
+          type: integer
+        travelMode:
+          type: string
+          enum: [flight, train, bus, selfDrive]
+        mealPreference:
+          type: string
+          enum: [street, mid, fineDining]
+      required:
+        - destinationIds
+        - duration
+        - travelStyle
+        - groupSize
+        - travelMode
+        - mealPreference
+
+    BudgetEstimate:
+      type: object
+      properties:
+        flightsMin:
+          type: integer
+        flightsMax:
+          type: integer
+        hotelsMin:
+          type: integer
+        hotelsMax:
+          type: integer
+        foodMin:
+          type: integer
+        foodMax:
+          type: integer
+        transportMin:
+          type: integer
+        transportMax:
+          type: integer
+        activitiesMin:
+          type: integer
+        activitiesMax:
+          type: integer
+        totalMin:
+          type: integer
+        totalMax:
+          type: integer
+        perPersonMin:
+          type: integer
+        perPersonMax:
+          type: integer
+      required:
+        - flightsMin
+        - flightsMax
+        - hotelsMin
+        - hotelsMax
+        - foodMin
+        - foodMax
+        - transportMin
+        - transportMax
+        - activitiesMin
+        - activitiesMax
+        - totalMin
+        - totalMax
+        - perPersonMin
+        - perPersonMax
+
+    WeatherData:
+      type: object
+      properties:
+        city:
+          type: string
+        temperature:
+          type: number
+        feelsLike:
+          type: number
+        humidity:
+          type: integer
+        description:
+          type: string
+        icon:
+          type: string
+        windSpeed:
+          type: number
+        visibility:
+          type: number
+      required:
+        - city
+        - temperature
+        - feelsLike
+        - humidity
+        - description
+        - icon
+
+    SavedItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        itemType:
+          type: string
+          enum: [destination, hotel, itinerary, experience]
+        itemId:
+          type: integer
+        itemName:
+          type: string
+        itemImageUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - itemType
+        - itemId
+        - itemName
+        - itemImageUrl
+        - createdAt
+
+    SaveItemBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        itemType:
+          type: string
+          enum: [destination, hotel, itinerary, experience]
+        itemId:
+          type: integer
+        itemName:
+          type: string
+        itemImageUrl:
+          type: string
+      required:
+        - userId
+        - itemType
+        - itemId
+        - itemName
+        - itemImageUrl

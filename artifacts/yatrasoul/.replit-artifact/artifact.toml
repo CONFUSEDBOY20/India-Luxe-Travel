@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "YatraSoul — India Trip Planner"
+version = "1.0.0"
+id = "artifacts/yatrasoul"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22452
+
+[services.development]
+run = "pnpm --filter @workspace/yatrasoul run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/yatrasoul", "run", "build" ]
+publicDir = "artifacts/yatrasoul/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22452"
+BASE_PATH = "/"
