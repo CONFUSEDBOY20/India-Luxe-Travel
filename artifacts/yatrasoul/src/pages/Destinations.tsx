@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Filter, Search, MapPin, Star } from "lucide-react";
@@ -10,8 +10,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ListDestinationsRegion } from "@workspace/api-client-react/src/generated/api.schemas";
 
 export default function Destinations() {
-  const [search, setSearch] = useState("");
+  const [location] = useLocation();
+  const initialSearch = typeof window !== "undefined"
+    ? new URLSearchParams(window.location.search).get("search") || ""
+    : "";
+  const [search, setSearch] = useState(initialSearch);
   const [region, setRegion] = useState<ListDestinationsRegion | "all">("all");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get("search") || "";
+    setSearch(q);
+  }, [location]);
   
   const { data: destinationsResp, isLoading } = useListDestinations({
     search: search || undefined,
@@ -71,7 +81,7 @@ export default function Destinations() {
       <div className="container mx-auto px-4 md:px-6">
         <div className="mb-8 flex items-center justify-between">
           <h2 className="text-2xl font-serif font-bold">
-            {isLoading ? "Loading..." : `${destinationsResp?.total || 0} Destinations`}
+            {isLoading ? "Loading..." : `${destinations.length} ${search ? `result${destinations.length !== 1 ? "s" : ""} for "${search}"` : "Destinations"}`}
           </h2>
           <Button variant="outline" size="sm" className="rounded-full">
             <Filter className="w-4 h-4 mr-2" />

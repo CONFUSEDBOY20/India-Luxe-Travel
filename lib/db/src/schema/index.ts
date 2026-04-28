@@ -5,3 +5,4 @@ export * from "./experiences";
 export * from "./reviews";
 export * from "./bookings";
 export * from "./saved_items";
+export * from "./users";

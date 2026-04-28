@@ -8,10 +8,12 @@ import reviewsRouter from "./reviews";
 import bookingsRouter from "./bookings";
 import statsRouter from "./stats";
 import savedRouter from "./saved";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(authRouter);
 router.use(destinationsRouter);
 router.use(hotelsRouter);
 router.use(itinerariesRouter);
